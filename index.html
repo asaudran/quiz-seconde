@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Énergie & Géopolitique — Le Grand Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C1014; --bg2:#11171E; --panel:#151D26; --panel2:#1B2530;
+    --ink:#ECE7DE; --mut:#8A97A6; --line:#26313D;
+    --ember:#FF8A3D; --ember2:#FFB068;
+    --teal:#33D6B8; --green:#3FCF6E; --red:#F2674F; --violet:#B79CFF; --gold:#F7C948;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Archivo',sans-serif; color:var(--ink); background:var(--bg);
+    background-image:
+      radial-gradient(900px 500px at 85% -5%, rgba(255,138,61,.14), transparent 60%),
+      radial-gradient(800px 500px at 0% 105%, rgba(51,214,184,.10), transparent 55%);
+    background-attachment:fixed;
+    min-height:100%; display:flex; align-items:center; justify-content:center;
+    padding:24px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:100%; max-width:720px}
+  .card{
+    background:linear-gradient(180deg, var(--panel), var(--bg2));
+    border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow);
+    overflow:hidden; position:relative;
+  }
+  .card::before{content:"";position:absolute;inset:0;border-radius:22px;padding:1px;
+    background:linear-gradient(140deg, rgba(255,138,61,.5), transparent 35%, transparent 65%, rgba(51,214,184,.4));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .pad{padding:34px 36px}
+  @media(max-width:540px){.pad{padding:26px 22px}}
+
+  .kicker{font:600 12px/1 'Archivo';letter-spacing:.22em;text-transform:uppercase;color:var(--ember);display:flex;gap:9px;align-items:center}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--ember);box-shadow:0 0 12px var(--ember)}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(30px,6vw,46px);line-height:1.04;letter-spacing:-.01em;margin:18px 0 14px}
+  h1 em{font-style:italic;color:var(--ember2)}
+  .lead{color:var(--mut);font-size:15.5px;max-width:54ch}
+
+  .meta-row{display:flex;gap:12px;margin:26px 0 6px;flex-wrap:wrap}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 14px;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
+  .chip b{color:var(--ink);font-weight:600}
+
+  .btn{
+    appearance:none;border:none;cursor:pointer;font-family:'Archivo';font-weight:600;
+    font-size:16px;color:#1A1206;border-radius:13px;padding:16px 26px;width:100%;
+    background:linear-gradient(180deg,var(--ember2),var(--ember));
+    box-shadow:0 10px 26px rgba(255,138,61,.32); transition:transform .12s ease, box-shadow .12s ease;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(255,138,61,.42)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{background:var(--panel2);box-shadow:none}
+  .btn-row{display:flex;gap:12px;margin-top:24px}
+
+  /* HUD */
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 24px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.18)}
+  .hud .qcount{font:600 13px 'Archivo';color:var(--mut);letter-spacing:.04em}
+  .hud .qcount b{color:var(--ink);font-size:15px}
+  .score-box{text-align:right}
+  .score-box .lbl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+  .score-box .val{font-family:'Fraunces',serif;font-weight:600;font-size:24px;color:var(--gold);line-height:1;transition:transform .2s}
+  .score-box .val.bump{transform:scale(1.18)}
+  .streak{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ember2);font-weight:600;opacity:0;transition:opacity .2s;margin-left:2px}
+  .streak.on{opacity:1}
+
+  .pbar{height:5px;background:var(--panel2);width:100%}
+  .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--gold));transition:width .45s cubic-bezier(.4,0,.2,1)}
+
+  .qcat{display:inline-flex;align-items:center;gap:8px;font:700 11px 'Archivo';letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:99px;border:1px solid currentColor;margin-bottom:18px}
+  .qtext{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(20px,3.6vw,25px);line-height:1.24;letter-spacing:-.01em;margin-bottom:22px}
+
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{
+    text-align:left;cursor:pointer;border:1px solid var(--line);background:var(--panel2);
+    color:var(--ink);border-radius:13px;padding:15px 16px;font-size:15px;font-family:'Archivo';
+    display:flex;align-items:center;gap:13px;transition:border-color .15s,background .15s,transform .08s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--ember);background:#202b37}
+  .opt:active:not(:disabled){transform:scale(.992)}
+  .opt .key{flex:none;width:26px;height:26px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--mut)}
+  .opt.correct{border-color:var(--green);background:rgba(63,207,110,.13)}
+  .opt.correct .key{background:var(--green);color:#06210F;border-color:var(--green)}
+  .opt.wrong{border-color:var(--red);background:rgba(242,103,79,.13)}
+  .opt.wrong .key{background:var(--red);color:#2A0A04;border-color:var(--red)}
+  .opt:disabled{cursor:default}
+  .opt .mark{margin-left:auto;font-weight:700;opacity:0;transition:opacity .2s}
+  .opt.correct .mark,.opt.wrong .mark{opacity:1}
+  .opt.correct .mark{color:var(--green)}
+  .opt.wrong .mark{color:var(--red)}
+
+  .explain{margin-top:18px;border-left:3px solid var(--ember);background:var(--panel2);border-radius:0 12px 12px 0;padding:14px 16px;font-size:14px;color:#cfd6de;opacity:0;max-height:0;overflow:hidden;transition:opacity .3s,max-height .35s}
+  .explain.show{opacity:1;max-height:320px;margin-top:18px}
+  .explain b{color:var(--ink)}
+  .explain .plus{display:inline-block;color:var(--gold);font-weight:700;margin-bottom:4px;font-size:13px}
+
+  .next-wrap{margin-top:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+  .next-wrap.show{opacity:1;pointer-events:auto}
+
+  /* results */
+  .result-grade{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(28px,5.5vw,40px);line-height:1.05;margin:14px 0 6px}
+  .big-score{font-family:'Fraunces',serif;font-weight:700;font-size:64px;color:var(--gold);line-height:1}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:24px 0 6px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:15px 14px;text-align:center}
+  .stat .n{font-family:'Fraunces',serif;font-weight:600;font-size:23px;color:var(--ink)}
+  .stat .l{font-size:11px;color:var(--mut);letter-spacing:.04em;margin-top:3px}
+  .cat-lines{margin:22px 0 4px;display:flex;flex-direction:column;gap:12px}
+  .cat-line .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .cat-line .top .nm{font-weight:600}
+  .cat-line .top .sc{color:var(--mut)}
+  .cat-track{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
+  .cat-track i{display:block;height:100%;border-radius:99px;width:0;transition:width .8s cubic-bezier(.4,0,.2,1)}
+
+  .anim{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .hidden{display:none !important}
+  .foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- START -->
+  <section id="start" class="card anim">
+    <div class="pad">
+      <div class="kicker"><span class="dot"></span>Le grand quiz · niveau lycée+</div>
+      <h1>Énergie &amp; <em>géopolitique</em></h1>
+      <p class="lead">30 questions pour comprendre l'énergie dans son ensemble : son histoire, les proportions des mix mondiaux, pourquoi les pays changent, et les rapports de force qui se redessinent aujourd'hui.</p>
+      <div class="meta-row">
+        <div class="chip">📚 <b>5</b>&nbsp;thèmes</div>
+        <div class="chip">❓ <b>30</b>&nbsp;questions</div>
+        <div class="chip">⚡ Score &amp; séries</div>
+        <div class="chip">🌍 Contexte 2024-26</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="startQuiz()">Commencer le quiz →</button>
+      </div>
+      <p class="foot">Astuce : réponds avec les touches <b>1-4</b>, passe avec <b>Entrée</b>. Chaque bonne réponse rapporte des points, et les séries (combos) donnent un bonus.</p>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="card hidden">
+    <div class="hud">
+      <div class="qcount">Question <b id="qNum">1</b> / 30</div>
+      <div class="score-box">
+        <div class="lbl">Score <span class="streak" id="streakTag">🔥 série ×<b id="streakN">2</b></span></div>
+        <div class="val" id="scoreVal">0</div>
+      </div>
+    </div>
+    <div class="pbar"><i id="pbarFill"></i></div>
+    <div class="pad">
+      <div id="qBody"></div>
+      <div class="explain" id="explain"></div>
+      <div class="next-wrap" id="nextWrap">
+        <button class="btn" id="nextBtn" onclick="nextQuestion()">Question suivante →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="card hidden">
+    <div class="pad" style="text-align:center">
+      <div class="kicker" style="justify-content:center"><span class="dot"></span>Résultats</div>
+      <div class="result-grade" id="gradeTitle"></div>
+      <p class="lead" id="gradeMsg" style="margin:0 auto 18px"></p>
+      <div class="big-score" id="finalScore">0</div>
+      <div style="font-size:12px;color:var(--mut);letter-spacing:.16em;text-transform:uppercase;margin-top:6px">points</div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="n" id="stCorrect">0</div><div class="l">bonnes réponses</div></div>
+        <div class="stat"><div class="n" id="stPct">0%</div><div class="l">réussite</div></div>
+        <div class="stat"><div class="n" id="stBest">0</div><div class="l">meilleure série</div></div>
+      </div>
+
+      <div class="cat-lines" id="catLines"></div>
+
+      <div class="btn-row">
+        <button class="btn ghost" onclick="reviewToggle()" id="reviewBtn">Voir les corrigés</button>
+        <button class="btn" onclick="restart()">Rejouer ↻</button>
+      </div>
+      <div id="reviewBox" class="hidden" style="text-align:left;margin-top:22px"></div>
+    </div>
+  </section>
+
+  <p class="foot">Sources des données : Energy Institute (Statistical Review), IEA, Ember, IRENA, Foreign Affairs (2024-2026). Quiz pédagogique.</p>
+</div>
+
+<script>
+const CATS = {
+  hist:  {name:"Histoire",        color:"#F7C948"},
+  mix:   {name:"Proportions",     color:"#33D6B8"},
+  trans: {name:"Transitions",     color:"#3FCF6E"},
+  geo:   {name:"Géopolitique",    color:"#F2674F"},
+  now:   {name:"Contexte actuel", color:"#B79CFF"},
+};
+
+// q: question, o: options (first is correct, shuffled at render), e: explanation, c: category
+const QUESTIONS = [
+  {c:"hist", q:"Quelle source d'énergie a propulsé la première révolution industrielle au XIXᵉ siècle ?",
+   o:["Le charbon","Le pétrole","Le gaz naturel","L'hydroélectricité"],
+   e:"Le charbon, associé à la machine à vapeur (perfectionnée par James Watt), a alimenté usines, trains et navires. C'est la première grande transition vers une énergie fossile concentrée."},
+  {c:"hist", q:"Avant le charbon, de quoi l'humanité tirait-elle l'essentiel de son énergie ?",
+   o:["La biomasse (bois) et la force animale, le vent et l'eau","Le pétrole de surface","Le charbon de terre","Le gaz de marais"],
+   e:"Pendant des millénaires : bois de chauffe, muscles humains et animaux, moulins à vent et à eau. Des énergies diffuses et locales."},
+  {c:"hist", q:"Le premier puits de pétrole commercial a été foré en…",
+   o:["1859, en Pennsylvanie (États-Unis)","1750, en Angleterre","1901, en Arabie saoudite","1920, en Russie"],
+   e:"Edwin Drake fore le premier puits commercial en 1859 à Titusville (Pennsylvanie). C'est le début de l'ère pétrolière industrielle."},
+  {c:"hist", q:"Une caractéristique clé des transitions énergétiques historiques est que les nouvelles sources…",
+   o:["s'ajoutent aux anciennes plus qu'elles ne les remplacent","remplacent totalement et rapidement les précédentes","disparaissent au bout de 10 ans","sont toujours moins puissantes"],
+   e:"On parle d'« empilement » énergétique : le charbon n'a pas fait disparaître le bois, le pétrole n'a pas tué le charbon. Aujourd'hui encore, les renouvelables s'ajoutent souvent à une consommation fossile qui continue de croître."},
+  {c:"hist", q:"Le pétrole devient la première source d'énergie mondiale au cours du…",
+   o:["milieu du XXᵉ siècle (vers les années 1960)","début du XIXᵉ siècle","tout début du XXIᵉ siècle","Moyen Âge"],
+   e:"Porté par l'automobile, l'aviation et la pétrochimie, le pétrole dépasse le charbon comme première source mondiale vers les années 1960."},
+  {c:"hist", q:"Le choc pétrolier de 1973 a été déclenché par…",
+   o:["un embargo des pays arabes de l'OPEP lors de la guerre du Kippour","l'épuisement des réserves mondiales","une panne des raffineries américaines","la découverte du gaz de schiste"],
+   e:"En représailles du soutien occidental à Israël, les pays arabes de l'OPEP réduisent leur production : le prix du baril quadruple, révélant la dépendance de l'Occident au pétrole importé."},
+
+  {c:"mix", q:"En 2024, quelle part de l'énergie primaire mondiale provient encore des combustibles fossiles ?",
+   o:["Environ 80 %","Environ 50 %","Environ 30 %","Environ 95 %"],
+   e:"Malgré l'essor des renouvelables, les fossiles (pétrole + charbon + gaz) couvrent encore environ 80 % de l'énergie mondiale. La transition est réelle mais lente."},
+  {c:"mix", q:"Quelle est la première source d'énergie primaire dans le monde ?",
+   o:["Le pétrole (~30 %)","Le charbon","Le gaz naturel","Le nucléaire"],
+   e:"Le pétrole reste n°1 avec environ 30 à 33 % du mix mondial, devant le charbon puis le gaz. Sa domination tient surtout aux transports."},
+  {c:"mix", q:"Dans quel ordre d'importance se classent les trois énergies fossiles au niveau mondial ?",
+   o:["Pétrole, puis charbon, puis gaz","Gaz, puis pétrole, puis charbon","Charbon, puis gaz, puis pétrole","Gaz, puis charbon, puis pétrole"],
+   e:"À l'échelle de l'énergie primaire mondiale : pétrole (~32 %) > charbon (~26 %) > gaz (~23 %)."},
+  {c:"mix", q:"Pour la production mondiale d'électricité, quelle source était encore la première en 2024 ?",
+   o:["Le charbon (~35 %)","Le solaire","Le gaz","L'éolien"],
+   e:"Le charbon est resté la 1ʳᵉ source d'électricité mondiale en 2024 (~35 %), une position qu'il occupe depuis plus de 50 ans. À ne pas confondre avec le mix énergétique total."},
+  {c:"mix", q:"Quel cap symbolique l'électricité mondiale a-t-elle franchi en 2025 ?",
+   o:["Les renouvelables ont dépassé le charbon pour la 1ʳᵉ fois depuis 1919","Le nucléaire est devenu n°1","Le pétrole est repassé devant le gaz","Le charbon a totalement disparu"],
+   e:"En 2025, les renouvelables (~33,8 %) ont dépassé le charbon (~33 %) dans le mix électrique mondial — du jamais vu depuis 1919, porté par le solaire et l'éolien."},
+  {c:"mix", q:"L'électricité représente environ quelle part de l'énergie finale consommée dans le monde ?",
+   o:["Environ 20 %","Environ 50 %","Environ 80 %","Environ 5 %"],
+   e:"L'électricité ne pèse qu'environ un cinquième de l'énergie finale. Le reste va surtout au transport (carburants) et à la chaleur (chauffage, industrie). D'où l'enjeu d'« électrifier » ces usages."},
+  {c:"mix", q:"Quel pays est le plus gros consommateur d'énergie au monde ?",
+   o:["La Chine","Les États-Unis","L'Inde","L'Allemagne"],
+   e:"La Chine est de loin le 1ᵉʳ consommateur mondial d'énergie. Elle est à la fois le plus gros utilisateur de charbon et le plus gros investisseur dans les renouvelables."},
+
+  {c:"trans", q:"Quel facteur explique avant tout l'essor récent du solaire et de l'éolien ?",
+   o:["L'effondrement de leurs coûts, devenus souvent les moins chers","Une obligation de l'ONU","La fin du charbon","La baisse de la demande d'électricité"],
+   e:"En une décennie, le coût du solaire a chuté de plus de 80 %. Dans beaucoup de régions, c'est désormais l'électricité la moins chère à produire — un moteur économique, pas seulement écologique."},
+  {c:"trans", q:"Que désigne la « sécurité énergétique » d'un pays ?",
+   o:["Garantir un approvisionnement fiable et abordable, en limitant sa dépendance","Stocker uniquement du pétrole","Produire de l'électricité nucléaire","Exporter le maximum d'énergie"],
+   e:"C'est la capacité à disposer d'énergie de façon stable et à prix maîtrisé. Réduire sa dépendance aux importations est un objectif central — souvent plus décisif que le climat dans les choix nationaux."},
+  {c:"trans", q:"Pourquoi des pays comme la Chine et l'Inde continuent-ils d'utiliser massivement le charbon ?",
+   o:["C'est une ressource nationale abondante et bon marché (coût + indépendance)","Il est sans émissions","Ils n'ont pas de soleil","Le charbon est interdit ailleurs"],
+   e:"Posséder son charbon, c'est de l'énergie bon marché ET de l'indépendance vis-à-vis des importations. L'argument de sécurité et de coût l'emporte souvent, malgré l'impact climatique."},
+  {c:"trans", q:"Quelle est la différence entre énergie « primaire » et énergie « finale » ?",
+   o:["Primaire = brute dans la nature ; finale = livrée au consommateur après pertes","Ce sont deux mots pour la même chose","Finale = uniquement le nucléaire","Primaire = uniquement l'électricité"],
+   e:"L'énergie primaire (pétrole brut, rayonnement…) subit des pertes lors de la conversion et du transport avant d'arriver comme énergie finale (essence à la pompe, électricité à la prise)."},
+  {c:"trans", q:"Le terme « mix énergétique » désigne…",
+   o:["la répartition des différentes sources d'énergie utilisées","le prix moyen de l'énergie","la quantité totale d'énergie produite","le rendement des centrales"],
+   e:"C'est la « recette » énergétique d'un pays : quelle part de pétrole, charbon, gaz, nucléaire, renouvelables. On distingue le mix électrique du mix énergétique total."},
+  {c:"trans", q:"Sur quels trois leviers repose principalement une transition énergétique ?",
+   o:["Sobriété, efficacité, et bascule vers les bas-carbone","Pétrole, charbon, gaz","Importer, stocker, exporter","Taxer, interdire, subventionner"],
+   e:"Consommer moins (sobriété), gaspiller moins (efficacité, meilleurs rendements) et changer de sources (renouvelables, nucléaire). Les trois sont complémentaires."},
+
+  {c:"geo", q:"Que signifie le sigle OPEP (OPEC) ?",
+   o:["Organisation des pays exportateurs de pétrole","Office public de l'énergie propre","Organisation pour l'énergie partagée","Organe de protection de l'environnement pétrolier"],
+   e:"Un cartel de grands producteurs (Arabie saoudite, Émirats, etc.) qui coordonne sa production pour influencer l'offre mondiale — et donc le prix du baril."},
+  {c:"geo", q:"Pourquoi l'énergie est-elle intrinsèquement géopolitique ?",
+   o:["Les ressources sont très inégalement réparties, créant dépendances et leviers de pouvoir","Parce qu'elle est gratuite","Parce qu'elle ne se transporte pas","Parce que tous les pays en ont autant"],
+   e:"Le pétrole, le gaz, l'uranium ou les terres rares sont concentrés dans quelques pays. Celui qui les détient — ou contrôle leur passage — dispose d'un puissant moyen de pression."},
+  {c:"geo", q:"Pourquoi le détroit d'Ormuz est-il un point stratégique majeur ?",
+   o:["Une grande partie du pétrole mondial y transite par bateau","C'est le plus grand champ pétrolier","Il relie l'Europe à l'Amérique","On y raffine le gaz mondial"],
+   e:"Ce passage étroit du Golfe est un « chokepoint » : une fermeture y bloquerait une part énorme du commerce pétrolier mondial, faisant flamber les prix."},
+  {c:"geo", q:"En quoi consiste le « dilemme de Malacca » pour la Chine ?",
+   o:["~80 % de ses importations de pétrole passent par ce détroit, une vulnérabilité","Elle y produit tout son charbon","C'est sa principale mine de lithium","C'est une centrale nucléaire chinoise"],
+   e:"Le détroit de Malacca est le goulot par lequel transite l'essentiel du pétrole importé par la Chine. D'où ses efforts pour bâtir des routes alternatives (pipelines via le Pakistan, la Birmanie)."},
+  {c:"geo", q:"Quelle dépendance énergétique de l'Europe a été brutalement révélée en 2022 ?",
+   o:["Sa dépendance au gaz russe (guerre en Ukraine)","Sa dépendance au charbon australien","Sa dépendance au solaire marocain","Sa dépendance au pétrole vénézuélien"],
+   e:"L'invasion de l'Ukraine et l'arrêt des gazoducs (Nord Stream) ont exposé la forte dépendance européenne au gaz russe, déclenchant une crise des prix et une course aux alternatives (GNL)."},
+  {c:"geo", q:"Depuis environ 2018, quel pays est le 1ᵉʳ producteur mondial de pétrole ?",
+   o:["Les États-Unis","L'Arabie saoudite","La Russie","Le Venezuela"],
+   e:"La « révolution du schiste » (fracturation hydraulique) a fait des États-Unis le 1ᵉʳ producteur mondial de pétrole et de gaz, bouleversant les rapports de force énergétiques."},
+  {c:"geo", q:"Dans la transition énergétique, quel est le nouveau « nerf de la guerre » géopolitique ?",
+   o:["Les minerais critiques (lithium, cobalt, terres rares)","Le charbon","La tourbe","Le bois de chauffage"],
+   e:"Batteries, éoliennes, moteurs électriques en dépendent. Le centre de gravité de la géopolitique énergétique glisse du pétrole du Golfe vers ces métaux — et vers qui les transforme."},
+  {c:"geo", q:"Quel pays domine très largement le raffinage et le traitement des terres rares ?",
+   o:["La Chine (~90 % du traitement mondial)","Les États-Unis","L'Australie","Le Chili"],
+   e:"Le vrai pouvoir n'est pas tant dans l'extraction que dans le raffinage : la Chine contrôle environ 90 % du traitement des terres rares (jusqu'à ~99 % pour les plus rares)."},
+
+  {c:"now", q:"D'où provient environ 70 % du cobalt mondial, métal clé des batteries ?",
+   o:["De la République démocratique du Congo (RDC)","Du Canada","De l'Australie","De la Norvège"],
+   e:"Environ 70 % du cobalt vient de la seule RDC — une concentration géographique extrême qui crée un goulot d'étranglement et des enjeux éthiques (conditions d'extraction)."},
+  {c:"now", q:"Quelle part de la fabrication mondiale des panneaux solaires la Chine contrôle-t-elle ?",
+   o:["Plus de 80 % de chaque étape de production","Environ 20 %","Moins de 5 %","Exactement 50 %"],
+   e:"La Chine domine plus de 80 % de chaque maillon de la chaîne du solaire (polysilicium, cellules, modules) et plus de 75 % des batteries — un avantage industriel considérable."},
+  {c:"now", q:"Quel nouvel usage fait fortement grimper la demande mondiale d'électricité depuis 2024 ?",
+   o:["Les centres de données et l'intelligence artificielle","Les ampoules à incandescence","Le télégraphe","Les fax"],
+   e:"L'IA et les data centers, combinés à l'électrification (voitures électriques, climatisation), font croître la demande d'électricité environ deux fois plus vite que la demande totale d'énergie."},
+];
+
+let order=[], idx=0, score=0, streak=0, bestStreak=0, correctCount=0, locked=false;
+let catScore={}, answers=[];
+
+function startQuiz(){
+  order = QUESTIONS.map((q,i)=>i);
+  idx=0; score=0; streak=0; bestStreak=0; correctCount=0; answers=[];
+  catScore={}; Object.keys(CATS).forEach(k=>catScore[k]={c:0,t:0});
+  QUESTIONS.forEach(q=>catScore[q.c].t++);
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  locked=false;
+  const q = QUESTIONS[order[idx]];
+  const cat = CATS[q.c];
+  document.getElementById('qNum').textContent = idx+1;
+  document.getElementById('pbarFill').style.width = ((idx)/QUESTIONS.length*100)+'%';
+
+  // shuffle options, remember correct (index 0 is correct in data)
+  const opts = q.o.map((t,i)=>({t,correct:i===0}));
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+  const keys=['1','2','3','4'];
+
+  let html = `<span class="qcat" style="color:${cat.color}">${cat.name}</span>`;
+  html += `<div class="qtext">${q.q}</div><div class="opts" id="opts">`;
+  opts.forEach((o,i)=>{
+    html += `<button class="opt" data-correct="${o.correct}" data-key="${keys[i]}" onclick="answer(this)">
+      <span class="key">${keys[i]}</span><span>${o.t}</span><span class="mark">${o.correct?'✓':'✕'}</span></button>`;
+  });
+  html += `</div>`;
+  const body = document.getElementById('qBody');
+  body.innerHTML = html;
+  body.classList.remove('anim'); void body.offsetWidth; body.classList.add('anim');
+
+  const ex = document.getElementById('explain');
+  ex.className='explain'; ex.innerHTML='';
+  document.getElementById('nextWrap').classList.remove('show');
+  document.getElementById('nextBtn').textContent = (idx===QUESTIONS.length-1)?'Voir mes résultats →':'Question suivante →';
+}
+
+function answer(btn){
+  if(locked) return; locked=true;
+  const q = QUESTIONS[order[idx]];
+  const isCorrect = btn.dataset.correct==='true';
+  const opts=[...document.querySelectorAll('.opt')];
+  opts.forEach(o=>{o.disabled=true; if(o.dataset.correct==='true') o.classList.add('correct');});
+  if(!isCorrect) btn.classList.add('wrong');
+
+  let gained=0;
+  if(isCorrect){
+    streak++; bestStreak=Math.max(bestStreak,streak); correctCount++;
+    catScore[q.c].c++;
+    gained = 100 + (streak-1)*25;
+    score += gained;
+    const sv=document.getElementById('scoreVal');
+    sv.textContent=score; sv.classList.add('bump'); setTimeout(()=>sv.classList.remove('bump'),200);
+    const st=document.getElementById('streakTag');
+    if(streak>=2){document.getElementById('streakN').textContent=streak; st.classList.add('on');}
+  } else {
+    streak=0; document.getElementById('streakTag').classList.remove('on');
+  }
+  answers.push({q:q.q, cat:q.c, correct:isCorrect, right:q.o[0], expl:q.e});
+
+  const ex=document.getElementById('explain');
+  ex.innerHTML = (isCorrect
+      ? `<span class="plus">✓ Bonne réponse · +${gained} pts${streak>=2?` (série ×${streak})`:''}</span><br>`
+      : `<span class="plus" style="color:var(--red)">✕ Raté — la bonne réponse : <b>${q.o[0]}</b></span><br>`)
+    + q.e;
+  ex.classList.add('show');
+  document.getElementById('pbarFill').style.width = ((idx+1)/QUESTIONS.length*100)+'%';
+  document.getElementById('nextWrap').classList.add('show');
+}
+
+function nextQuestion(){
+  if(idx<QUESTIONS.length-1){ idx++; renderQuestion(); }
+  else showResults();
+}
+
+function showResults(){
+  document.getElementById('quiz').classList.add('hidden');
+  const r=document.getElementById('results'); r.classList.remove('hidden');
+  r.classList.remove('anim'); void r.offsetWidth; r.classList.add('anim');
+
+  const pct=Math.round(correctCount/QUESTIONS.length*100);
+  let title,msg;
+  if(correctCount>=27){title="Stratège de l'énergie ⚡";msg="Maîtrise impressionnante : histoire, mix et géopolitique n'ont (presque) plus de secret pour toi.";}
+  else if(correctCount>=21){title="Analyste confirmé·e";msg="Très solide. Tu as une vision claire des grands équilibres énergétiques mondiaux.";}
+  else if(correctCount>=15){title="Bon niveau, à consolider";msg="De bonnes bases. Revois les corrigés sur la géopolitique et le contexte actuel pour passer un cap.";}
+  else if(correctCount>=8){title="Apprenti·e du sujet";msg="Le sujet commence à se dessiner. Les corrigés ci-dessous sont une mini-leçon : profites-en.";}
+  else {title="À réviser 🔌";msg="Pas de panique : lis les corrigés, ils résument l'essentiel à retenir. Puis retente ta chance !";}
+
+  document.getElementById('gradeTitle').textContent=title;
+  document.getElementById('gradeMsg').textContent=msg;
+  document.getElementById('stCorrect').textContent=correctCount+"/"+QUESTIONS.length;
+  document.getElementById('stPct').textContent=pct+"%";
+  document.getElementById('stBest').textContent="×"+bestStreak;
+
+  // animated score count-up
+  const fs=document.getElementById('finalScore'); let cur=0;
+  const step=Math.max(1,Math.round(score/40));
+  const tick=setInterval(()=>{cur+=step; if(cur>=score){cur=score;clearInterval(tick);} fs.textContent=cur;},20);
+
+  // category bars
+  const cl=document.getElementById('catLines'); cl.innerHTML='';
+  Object.keys(CATS).forEach(k=>{
+    const c=catScore[k]; const p=Math.round(c.c/c.t*100);
+    cl.innerHTML += `<div class="cat-line"><div class="top"><span class="nm" style="color:${CATS[k].color}">${CATS[k].name}</span><span class="sc">${c.c}/${c.t}</span></div><div class="cat-track"><i style="background:${CATS[k].color}" data-w="${p}"></i></div></div>`;
+  });
+  setTimeout(()=>document.querySelectorAll('.cat-track i').forEach(i=>i.style.width=i.dataset.w+'%'),120);
+
+  // build review (hidden)
+  const rb=document.getElementById('reviewBox'); rb.innerHTML='';
+  answers.forEach((a,i)=>{
+    rb.innerHTML += `<div style="padding:13px 0;border-bottom:1px solid var(--line)">
+      <div style="font-size:13px;color:${a.correct?'var(--green)':'var(--red)'};font-weight:700;margin-bottom:4px">${a.correct?'✓':'✕'} Q${i+1} · ${CATS[a.cat].name}</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px">${a.q}</div>
+      <div style="font-size:13px;color:var(--mut)"><b style="color:var(--ink)">Réponse : ${a.right}.</b> ${a.expl}</div>
+    </div>`;
+  });
+  document.getElementById('reviewBox').classList.add('hidden');
+  document.getElementById('reviewBtn').textContent='Voir les corrigés';
+}
+
+function reviewToggle(){
+  const b=document.getElementById('reviewBox');
+  const hidden=b.classList.toggle('hidden');
+  document.getElementById('reviewBtn').textContent = hidden?'Voir les corrigés':'Masquer les corrigés';
+}
+
+function restart(){ startQuiz(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+// keyboard
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('quiz').classList.contains('hidden')) return;
+  if(['1','2','3','4'].includes(e.key)){
+    const btn=document.querySelector(`.opt[data-key="${e.key}"]`);
+    if(btn && !locked) btn.click();
+  } else if(e.key==='Enter' && document.getElementById('nextWrap').classList.contains('show')){
+    nextQuestion();
+  }
+});
+</script>
+</body>
+</html>
