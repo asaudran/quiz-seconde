@@ -87,13 +87,15 @@ body:not([data-p="0"]) #open{opacity:0;pointer-events:none;visibility:hidden;tra
 
 <style>
 #stage{position:fixed;inset:0;z-index:3;perspective:1100px;pointer-events:none}
-#card{position:absolute;left:50%;top:var(--top);width:var(--w);height:calc(var(--w)*1.4);margin-left:calc(var(--w)/-2);transform-style:preserve-3d;visibility:hidden;will-change:transform}
+#card{position:absolute;left:50%;top:var(--top);width:var(--w);height:calc(var(--w)*1.4);margin-left:calc(var(--w)/-2);transform-style:preserve-3d;visibility:hidden;will-change:transform;transform:translateY(130vh)}
 body:not([data-p="0"]) #card{visibility:visible;pointer-events:auto}
 #card>*{position:absolute;inset:0;border-radius:calc(var(--w)*.05)}
 .edge{background:#d9b88a}
 .back{background:repeating-linear-gradient(90deg,var(--cream) 0 6%,#a81826 6% 7.5%,var(--cream) 7.5% 9%,#a81826 9% 13%,var(--cream) 13% 14.5%,#a81826 14.5% 16%,var(--cream) 16% 20%);transform:rotateY(180deg) translateZ(7px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face{background:var(--cream);transform:translateZ(7px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.pic{position:absolute;inset:calc(var(--w)*.032);border-radius:calc(var(--w)*.03);overflow:hidden;background:#f7a36b}
+.pic{position:absolute;inset:calc(var(--w)*.032);border-radius:calc(var(--w)*.03);overflow:hidden;background:linear-gradient(135deg,#f7cf74,#c98a24 18%,#ffe9ac 34%,#d89c33 50%,#ffdf93 66%,#b9781b 82%,#f2c464)}
+.pic svg{visibility:hidden}.art .pic svg{visibility:visible}
+[data-p="0"] #foil{transition:none!important}
 .pic svg{position:absolute;left:-4%;top:-4%;width:108%;height:108%;will-change:transform}
 .pic text{font-family:Grenze,Georgia,serif}
 #foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .8s}
@@ -432,6 +434,7 @@ function makeFoil(){
   c.fillStyle='#8f1220';c.textAlign='center';c.font=`800 ${w*.142}px Grenze,Georgia,serif`;c.fillText('Grattez',mxx,my+w*.02);
   c.font=`500 ${w*.068}px Grenze,Georgia,serif`;c.fillText('avec le doigt',mxx,my+w*.105);
   star2(c,mxx,my-w*.165,w*.05);c.fill();
+  drawFoil();
 }
 function drawFoil(){
   const w=fw,h=fh,c=fx;if(!w)return;
@@ -457,7 +460,7 @@ function scratch(e){
   if(done/grid.length>.5)reveal();
 }
 let down=false;
-fc.addEventListener('pointerdown',e=>{if(B.dataset.p!=='1')return;down=true;last=null;try{fc.setPointerCapture(e.pointerId)}catch{}scratch(e)});
+fc.addEventListener('pointerdown',e=>{if(B.dataset.p!=='1')return;B.classList.add('art');down=true;last=null;try{fc.setPointerCapture(e.pointerId)}catch{}scratch(e)});
 fc.addEventListener('pointermove',e=>{if(down&&B.dataset.p==='1')scratch(e)});
 for(const t of['pointerup','pointercancel','lostpointercapture'])fc.addEventListener(t,()=>{down=false;last=null});
 
@@ -484,12 +487,12 @@ function lit(){
   emit(70,W/2,TY,520,cw*.026,160,3);try{navigator.vibrate?.(25)}catch{}
 }
 function card(){
-  if(B.dataset.p!=='0')return;B.dataset.p='1';spin=16;emit(40,W/2,TY,560,cw*.03,60);
+  if(B.dataset.p!=='0')return;drawFoil();B.dataset.p='1';spin=16;emit(40,W/2,TY,560,cw*.03,60);
   if(night)bells([[784,0,.06],[1175,.1,.06],[1568,.2,.06]]);
   $('hint').textContent='Grattez la carte avec le doigt';$('skip').textContent='Ouvrir sans gratter';
 }
 function reveal(){
-  if(B.dataset.p!=='1')return;B.dataset.p='2';down=false;plane=0;spin=18;
+  if(B.dataset.p!=='1')return;B.classList.add('art');B.dataset.p='2';down=false;plane=0;spin=18;
   $('pic').setAttribute('aria-label','Papa, Maman : votre cadeau, le voyage d’Anglet à Houston en 2027. Je vous attends ! Audran');
   $('hint').textContent='Joyeux Noël !';$('skip').textContent='Recommencer';
   bells([[784,0],[1047,.12],[1319,.24],[1568,.36],[2093,.5,.11],[1568,.74,.05],[2637,.86,.06]]);
@@ -497,7 +500,7 @@ function reveal(){
   try{navigator.vibrate?.([30,40,60])}catch{}
 }
 function again(){
-  B.dataset.p='0';B.classList.remove('climb','lit');climb=-1;night?.reset();ent=0;grid.fill(0);done=0;S.k=0;$('pic').setAttribute('aria-label','Carte cadeau à gratter');fw=0;makeFoil();$('star').focus({preventScroll:true});
+  B.dataset.p='0';B.classList.remove('climb','lit','art');$('card').style.transform='';climb=-1;night?.reset();ent=0;grid.fill(0);done=0;S.k=0;$('pic').setAttribute('aria-label','Carte cadeau à gratter');fw=0;makeFoil();$('star').focus({preventScroll:true});
 }
 $('star').addEventListener('click',open_);
 $('skip').addEventListener('click',()=>B.dataset.p==='1'?reveal():again());
